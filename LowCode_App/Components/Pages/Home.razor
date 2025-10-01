@@ -1,0 +1,16 @@
+@page "/"
+
+<PageTitle>Стартовая страница</PageTitle>
+
+
+
+@code{
+    
+    
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        await InvokeAsync(StateHasChanged);
+    }
+}

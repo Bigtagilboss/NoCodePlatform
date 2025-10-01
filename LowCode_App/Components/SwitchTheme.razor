@@ -1,0 +1,36 @@
+<MudToggleIconButton 
+        Icon="@Icons.Material.Filled.LightMode" 
+        ToggledIcon="@Icons.Material.Filled.DarkMode"
+        ToggledChanged="ChangeTheme"
+        Color="Color.Inherit"
+        Toggled=@isDark />
+
+@code{
+    [Parameter] public bool isDark { get; set; } = false;
+    [Parameter] public EventCallback<bool> OnChange { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        try{
+            var themeText = await _ILocalStorageService.GetItemAsync<string>("DarkTheme");
+            if(string.IsNullOrWhiteSpace(themeText)){
+                isDark = true;
+            }
+        }
+        catch{}
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task ChangeTheme(bool darkMode)
+    {        
+        try{
+            isDark = darkMode;
+            await OnChange.InvokeAsync(darkMode);
+        }
+        catch{}
+
+        await InvokeAsync(StateHasChanged);
+    }
+}

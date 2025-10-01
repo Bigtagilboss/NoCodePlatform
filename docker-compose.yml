@@ -1,0 +1,19 @@
+version: '3.8'
+services:
+    <НАЗВАНИЕ>:
+      container_name: <НАЗВАНИЕ>
+      build:
+        context: ./
+        dockerfile: DockerfileServer
+      ports:
+        - "<ПОРТ>:5000"
+      networks:
+        - nginx-network
+      restart: always
+      
+#Сеть для контейнеров
+networks:
+    nginx-network:
+      external: true
+      name: net-service
+      driver: bridge

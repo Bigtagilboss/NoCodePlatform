@@ -1,0 +1,60 @@
+﻿<CascadingAuthenticationState>
+    <Router AppAssembly="@typeof(Program).Assembly">
+        <Found Context="routeData">
+            @if (IsAuthPage(routeData))
+            {
+                <!-- Для страниц аутентификации используем простой лейаут -->
+                <RouteView RouteData="@routeData" DefaultLayout="@typeof(SimpleLayout)" />
+            }
+            else if (IsErrorPage(routeData))
+            {
+                <RouteView RouteData="@routeData" DefaultLayout="@typeof(SimpleLayout)" />
+            }
+            else
+            {
+                <!-- Для всех остальных - основной лейаут с авторизацией -->
+                <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+            }
+        </Found>
+        <NotFound>
+            <LayoutView Layout="@typeof(MainLayout)">
+                <Error StatusCode="404" />
+            </LayoutView>
+        </NotFound>
+    </Router>
+</CascadingAuthenticationState>
+
+@code {
+    private bool IsAuthPage(RouteData routeData)
+    {
+        var pageType = routeData.PageType;
+        
+        // Проверяем по типу страницы
+        if (pageType == typeof(Authorize))
+            return true;
+            
+        // Проверяем по полному имени типа (более надежно)
+        var fullTypeName = pageType.FullName;
+        if (fullTypeName?.Contains("Identity") == true || 
+            fullTypeName?.Contains("Login") == true ||
+            fullTypeName?.Contains("Auth") == true)
+            return true;
+            
+        // Проверяем по атрибутам маршрута
+        var routeAttribute = pageType.GetCustomAttributes(typeof(RouteAttribute), true)
+                                                        .FirstOrDefault() as RouteAttribute;
+        if (routeAttribute?.Template?.StartsWith("Identity/") == true ||
+            routeAttribute?.Template?.StartsWith("/Identity/") == true)
+            return true;
+            
+        return false;
+    }
+
+    private bool IsErrorPage(RouteData routeData)
+    {
+        var pageType = routeData.PageType;
+        return pageType == typeof(Error) || 
+                pageType.Name.Contains("Error") ||
+                routeData.RouteValues?.ContainsKey("StatusCode") == true;
+    }
+}

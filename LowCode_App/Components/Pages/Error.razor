@@ -1,0 +1,139 @@
+@page "/error"
+@page "/error/{StatusCode:int}"
+
+<MudContainer MaxWidth="MaxWidth.Medium" Class="my-16">
+    <MudPaper Class="pa-8 text-center" Elevation="8">
+        
+        <!-- Иконка ошибки -->
+        <MudIcon Icon="@ErrorIcon" Size="Size.Large" Color="Color.Error" Class="mb-4" />
+        
+        <!-- Заголовок -->
+        <MudText Typo="Typo.h3" Color="Color.Error" GutterBottom="true">
+            @Title
+        </MudText>
+        
+        <!-- Код ошибки -->
+        <MudText Typo="Typo.h1" GutterBottom="true" Class="error-code">
+            @StatusCode
+        </MudText>
+        
+        <!-- Описание -->
+        <MudText Typo="Typo.h6" Color="Color.Secondary" GutterBottom="true" Class="mb-6">
+            @Description
+        </MudText>
+        
+        <!-- Дополнительная информация -->
+        @if (!string.IsNullOrEmpty(AdditionalInfo))
+        {
+            <MudText Typo="Typo.body1" Color="Color.Secondary" GutterBottom="true" Class="mb-4">
+                @AdditionalInfo
+            </MudText>
+        }
+        
+        <!-- Кнопки действий -->
+        <MudStack Row="true" Justify="Justify.Center" Spacing="4" Class="mt-8">
+            <MudButton Variant="Variant.Filled"
+                        Color="Color.Primary"
+                        StartIcon="@Icons.Material.Filled.Home"
+                        OnClick="GoHome">
+                На главную
+            </MudButton>
+            
+            <MudButton Variant="Variant.Outlined"
+                        Color="Color.Primary"
+                        StartIcon="@Icons.Material.Filled.ArrowBack"
+                        OnClick="GoBack">
+                Назад
+            </MudButton>
+            
+        </MudStack>
+        
+    </MudPaper>
+</MudContainer>
+
+<style>
+    .error-code {
+        font-size: 6rem;
+        font-weight: bold;
+        background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin: 1rem 0;
+    }
+
+    .mud-paper {
+        border-radius: 12px;
+    }
+
+    /* Анимация появления */
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .mud-container {
+        animation: fadeIn 0.5s ease-out;
+    }
+</style>
+
+@code {
+    [Parameter]
+    public int StatusCode { get; set; } = 500;    
+    
+    [Parameter]
+    [SupplyParameterFromQuery(Name = "message")]
+    public string Message { get; set; }
+
+
+    protected override void OnParametersSet()
+    {
+        // Логирование ошибки
+        Console.WriteLine($"Error {StatusCode}: {Message}");
+    }
+
+    private string Title => StatusCode switch
+    {
+        400 => "Неверный запрос",
+        401 => "Не авторизован",
+        403 => "Доступ запрещен",
+        404 => "Страница не найдена",
+        500 => "Внутренняя ошибка сервера",
+        503 => "Сервис недоступен",
+        _ => "Произошла ошибка"
+    };
+
+    private string Description => StatusCode switch
+    {
+        400 => string.IsNullOrEmpty(Message) ? "Сервер не может обработать ваш запрос." : Message,
+        401 => string.IsNullOrEmpty(Message) ? "Для доступа к этой странице требуется авторизация." : Message,
+        403 => string.IsNullOrEmpty(Message) ? "У вас недостаточно прав для просмотра этой страницы." : Message,
+        404 => string.IsNullOrEmpty(Message) ? "Запрашиваемая страница не существует или была перемещена." : Message,
+        500 => string.IsNullOrEmpty(Message) ? "На сервере произошла непредвиденная ошибка." : Message,
+        503 => string.IsNullOrEmpty(Message) ? "Сервис временно недоступен. Попробуйте позже." : Message,
+        _ => string.IsNullOrEmpty(Message) ? "Произошла непредвиденная ошибка." : Message
+    };
+
+    private string ErrorIcon => StatusCode switch
+    {
+        400 => Icons.Material.Filled.ErrorOutline,
+        401 => Icons.Material.Filled.Lock,
+        403 => Icons.Material.Filled.Block,
+        404 => Icons.Material.Filled.SearchOff,
+        500 => Icons.Material.Filled.Warning,
+        503 => Icons.Material.Filled.CloudOff,
+        _ => Icons.Material.Filled.Error
+    };
+
+    private string AdditionalInfo => StatusCode switch
+    {
+        404 => "Проверьте правильность URL-адреса или вернитесь на главную страницу.",
+        _ => null
+    };
+
+    private bool ShowContactSupport => StatusCode >= 500;
+
+    private void GoHome() => _NavigationManager.NavigateTo("/");
+    
+    private async Task GoBack() => await _IJSRuntime.InvokeVoidAsync("history.back");
+    
+}

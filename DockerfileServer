@@ -1,0 +1,51 @@
+# Stage 1: Base image with ASP.NET framework
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+WORKDIR /src
+
+# Stage 2: Base image with SDK
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+
+ARG HTTP_PROXY
+ARG HTTPS_PROXY
+
+WORKDIR /src
+COPY ["./", ""]
+
+# Stage 3: Restore 
+RUN dotnet restore && dotnet build -c Release  --output /src/build/ --no-restore
+
+# Stage 4: Publish server app (web api)
+FROM build AS publish
+RUN dotnet publish -c Release --output /src/publish --no-restore
+
+
+# Stage 5: Final image for server app
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /src/publish/ .
+
+ENV TZ=Asia/Yekaterinburg
+ENV ASPNETCORE_URLS=http://+:5000
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV DEPLOYMENT_MODE=Docker
+
+ARG DB_HOST_PROD
+ARG DB_HOST_DEV
+ARG APP_SERVER_PROD
+ARG APP_SERVER_DEV
+ARG DEPLOYMENT_TARGET
+ARG API_SECRET_KEY
+
+ENV DB_HOST_PROD=${DB_HOST_PROD}
+ENV DB_HOST_DEV=${DB_HOST_DEV}
+ENV APP_SERVER_PROD=${APP_SERVER_PROD}
+ENV APP_SERVER_DEV=${APP_SERVER_DEV}
+ENV DEPLOYMENT_TARGET=${DEPLOYMENT_TARGET}
+ENV API_SECRET_KEY=${API_SECRET_KEY}
+ENV IDENTITY_URL=http://localhost:5000
+
+
+
+EXPOSE 5000
+ENTRYPOINT ["dotnet", "LowCode_App.dll"]
+

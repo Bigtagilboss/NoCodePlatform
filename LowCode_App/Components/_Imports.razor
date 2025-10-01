@@ -1,0 +1,59 @@
+﻿@using System.Net.Http
+@using System.Net.Http.Json
+@using Blazored.LocalStorage
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.Components.Web
+@using static Microsoft.AspNetCore.Components.Web.RenderMode
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.JSInterop
+@using Microsoft.AspNetCore.Components.Authorization
+@using static Toolbelt.Blazor.HeadElement.MetaElement
+@using Toolbelt.Blazor.HeadElement
+@using Microsoft.EntityFrameworkCore
+@using Newtonsoft.Json
+@using LinqKit
+@using System.Text.Json
+@using SharedClassLibrary.Extentions
+@using System.Net.Http.Headers
+@using System.Text
+@using SharedClassLibrary.Ext
+@using SharedClassLibrary.Identity
+@using SharedClassLibrary.Kadrs
+@using SharedClassLibrary.AppModels
+@using MudBlazor
+@using System.Net.NetworkInformation
+@using System.Net
+@using System.Diagnostics
+@using Npgsql
+@using Dapper
+@using System.Collections.ObjectModel
+@using LowCode_App.Components.Layout
+@using LowCode_App.Components.Pages
+
+
+@inject LowCode_App.Services.ErrorHandlingService ErrorService
+@inject IDbContextFactory<ApplicationContext> applicationContext
+
+@inject IHeadElementHelper HeadElementHelper
+@inject ILocalStorageService _ILocalStorageService
+@inject CustomAuthenticationStateProvider _CustomAuthenticationStateProvider
+
+@inject UserManager<User> _userManager
+@inject RoleManager<RoleCustom> _roleManager
+@inject NavigationManager _NavigationManager
+@inject HttpContextAccessor _HttpContext
+@inject IServiceProvider _serviceProvider
+@inject IJSRuntime _IJSRuntime
+@inject IHttpClientFactory _IHttpClientFactory
+
+
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+
+@* @inject NotificationService _NotificationService  *@
+@* @inject DialogService _DialogService *@
+@* @inject TooltipService _TooltipService *@    
+@* @inject ThemeService _ThemeService *@
+@* @inject ContextMenuService _ContextMenuService *@

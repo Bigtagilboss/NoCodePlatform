@@ -1,0 +1,9 @@
+@page "/Identity/Logout"
+
+@code {
+    protected override void OnInitialized()
+    {
+        _CustomAuthenticationStateProvider.ClearUser();
+        _NavigationManager.NavigateTo("/Identity/Login", true);
+    }
+}
